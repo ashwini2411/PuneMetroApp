@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>One Pune Card – Pune Metro Rail</title>
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue:    #003d8f;
+    --blue2:   #0056c9;
+    --orange:  #f47920;
+    --orange2: #e56700;
+    --green:   #1e7e34;
+    --gray:    #f5f7fa;
+    --border:  #dde2ec;
+    --text:    #1a2340;
+    --muted:   #5a6882;
+    --red:     #c0392b;
+    --radius:  10px;
+    --shadow:  0 4px 18px rgba(0,61,143,.10);
+  }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
+
+  /* ── TOP BANNER ── */
+  .top-banner {
+    background: linear-gradient(135deg, var(--blue) 0%, #0056c9 100%);
+    color: #fff; padding: 0;
+  }
+  .banner-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; gap: 22px;
+    padding: 18px 24px;
+  }
+  .banner-logo {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  }
+  .banner-title { flex: 1; }
+  .banner-title h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: .5px; }
+  .banner-title p  { font-size: .85rem; opacity: .85; margin-top: 2px; }
+  .banner-badge {
+    background: var(--orange); border-radius: 20px;
+    padding: 5px 14px; font-size: .78rem; font-weight: 700; letter-spacing: .5px;
+    white-space: nowrap;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    background: #fff; border-bottom: 2px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,61,143,.07);
+  }
+  .nav-tabs ul {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; gap: 0; list-style: none; overflow-x: auto;
+  }
+  .nav-tabs ul li button {
+    border: none; background: none; cursor: pointer;
+    padding: 14px 22px; font-size: .9rem; font-weight: 600; color: var(--muted);
+    border-bottom: 3px solid transparent; transition: all .2s; white-space: nowrap;
+  }
+  .nav-tabs ul li button.active,
+  .nav-tabs ul li button:hover { color: var(--blue); border-bottom-color: var(--orange); }
+
+  /* ── MAIN LAYOUT ── */
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 30px 20px 60px; }
+
+  /* ── SECTION PANELS ── */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* ── HERO INFO CARDS ── */
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px; margin-bottom: 28px;
+  }
+  .info-card {
+    background: #fff; border-radius: var(--radius); padding: 22px 20px;
+    box-shadow: var(--shadow); border-top: 4px solid var(--orange);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .info-card .ic-icon { font-size: 2rem; }
+  .info-card h3 { font-size: 1rem; color: var(--blue); font-weight: 700; }
+  .info-card p  { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── OVERVIEW SECTION ── */
+  .overview-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  @media(max-width:700px){ .overview-grid { grid-template-columns: 1fr; } }
+  .ov-card {
+    background: #fff; border-radius: var(--radius); padding: 26px 24px;
+    box-shadow: var(--shadow);
+  }
+  .ov-card h2 { font-size: 1.1rem; color: var(--blue); margin-bottom: 14px;
+    border-left: 4px solid var(--orange); padding-left: 10px; }
+  .ov-card ul { padding-left: 18px; }
+  .ov-card ul li { font-size: .9rem; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+  .ov-card ul li strong { color: var(--text); }
+
+  /* HOW TO GET card spans full */
+  .span-full { grid-column: 1 / -1; }
+
+  .steps-row {
+    display: flex; gap: 0; flex-wrap: wrap; justify-content: space-between;
+    margin-top: 8px;
+  }
+  .step-item {
+    flex: 1; min-width: 140px; text-align: center; padding: 14px 10px;
+    position: relative;
+  }
+  .step-item:not(:last-child)::after {
+    content: '→'; position: absolute; right: -6px; top: 50%; transform: translateY(-50%);
+    color: var(--orange); font-size: 1.2rem; font-weight: 900;
+  }
+  .step-num {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 800; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;
+  }
+  .step-label { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+
+  /* FEES TABLE */
+  .fee-table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 6px; }
+  .fee-table th {
+    background: var(--blue); color: #fff; padding: 9px 12px; text-align: left; font-weight: 700;
+  }
+  .fee-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--muted); }
+  .fee-table tr:last-child td { border-bottom: none; }
+  .fee-table tr:nth-child(even) td { background: #f0f4ff; }
+
+  /* ── EFORM ── */
+  .form-card {
+    background: #fff; border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .form-header {
+    background: linear-gradient(135deg, var(--blue), var(--blue2));
+    color: #fff; padding: 22px 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .form-header-icon { font-size: 2.2rem; }
+  .form-header h2 { font-size: 1.2rem; font-weight: 800; }
+  .form-header p  { font-size: .84rem; opacity: .85; margin-top: 3px; }
+  .form-body { padding: 28px 28px 34px; }
+  @media(max-width:600px){ .form-body { padding: 18px; } }
+
+  .form-section-title {
+    font-size: .82rem; font-weight: 800; color: var(--orange);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin: 26px 0 14px; padding-bottom: 6px;
+    border-bottom: 2px solid #ffe0c5;
+  }
+  .form-section-title:first-child { margin-top: 0; }
+
+  .form-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 0;
+  }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-row.full  { grid-template-columns: 1fr; }
+  @media(max-width:600px){ .form-row, .form-row.three { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+  .field label { font-size: .83rem; font-weight: 600; color: var(--text); }
+  .field label span.req { color: var(--red); margin-left: 2px; }
+  .field input, .field select, .field textarea {
+    border: 1.5px solid var(--border); border-radius: 7px;
+    padding: 10px 12px; font-size: .9rem; color: var(--text);
+    background: #fafbff; transition: border .2s, box-shadow .2s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--blue2); box-shadow: 0 0 0 3px rgba(0,86,201,.12);
+    background: #fff;
+  }
+  .field .hint { font-size: .75rem; color: var(--muted); }
+
+  /* Card type selector */
+  .card-type-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .card-type-opt { flex: 1; min-width: 120px; }
+  .card-type-opt input[type=radio] { display: none; }
+  .card-type-opt label {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 14px 10px; border: 2px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; transition: all .2s; text-align: center; font-size: .85rem;
+    font-weight: 600; color: var(--muted); background: #fafbff;
+  }
+  .card-type-opt input:checked + label {
+    border-color: var(--blue); background: #eef3ff; color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0,61,143,.10);
+  }
+  .card-type-opt label .ct-icon { font-size: 1.5rem; }
+
+  /* Conditional sections */
+  .conditional { display: none; }
+  .conditional.visible { display: block; }
+
+  /* OTP section */
+  .kyc-toggle { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .kyc-btn {
+    flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 8px;
+    background: #fafbff; cursor: pointer; font-weight: 600; font-size: .85rem;
+    color: var(--muted); transition: all .2s; min-width: 120px;
+  }
+  .kyc-btn.active { border-color: var(--blue); background: #eef3ff; color: var(--blue); }
+
+  /* Submit button */
+  .btn-submit {
+    width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange2) 100%);
+    color: #fff; border: none; border-radius: var(--radius);
+    cursor: pointer; letter-spacing: .5px; transition: opacity .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { opacity: .92; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+  /* Success / Error */
+  .result-box {
+    display: none; border-radius: var(--radius); padding: 22px 24px;
+    margin-top: 20px; text-align: center;
+  }
+  .result-box.success { background: #e8f9ee; border: 2px solid #52c574; }
+  .result-box.error   { background: #fff0ef; border: 2px solid #e07070; }
+  .result-box .rb-icon { font-size: 2.4rem; margin-bottom: 8px; }
+  .result-box h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .result-box p  { font-size: .9rem; color: var(--muted); }
+  .result-box .rb-id {
+    display: inline-block; margin-top: 12px;
+    background: var(--blue); color: #fff; padding: 8px 20px;
+    border-radius: 30px; font-size: 1rem; font-weight: 800; letter-spacing: 1px;
+  }
+
+  /* ── STATUS CHECKER ── */
+  .status-card {
+    background: #fff; border-radius: var(--radius); padding: 30px 28px;
+    box-shadow: var(--shadow); max-width: 560px; margin: 0 auto;
+  }
+  .status-card h2 { font-size: 1.1rem; color: var(--blue); margin-bottom: 6px; }
+  .status-card p  { font-size: .86rem; color: var(--muted); margin-bottom: 20px; }
+  .status-input-row { display: flex; gap: 10px; }
+  .status-input-row input {
+    flex: 1; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: .95rem;
+  }
+  .status-input-row input:focus { outline: none; border-color: var(--blue2); }
+  .btn-check {
+    padding: 11px 22px; background: var(--blue); color: #fff;
+    border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: .92rem;
+  }
+  .status-result {
+    margin-top: 20px; border-radius: 8px; padding: 18px 20px;
+    border: 1.5px solid var(--border); display: none;
+  }
+  .status-badge {
+    display: inline-block; padding: 3px 12px; border-radius: 20px;
+    font-size: .78rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  }
+  .badge-PENDING   { background: #fff3cd; color: #856404; }
+  .badge-APPROVED  { background: #d4edda; color: #155724; }
+  .badge-CARD\ ISSUED { background: #cce5ff; color: #004085; }
+  .badge-REJECTED  { background: #f8d7da; color: #721c24; }
+
+  .sr-row { display: flex; justify-content: space-between; padding: 7px 0;
+    border-bottom: 1px solid var(--border); font-size: .88rem; }
+  .sr-row:last-child { border-bottom: none; }
+  .sr-label { color: var(--muted); font-weight: 600; }
+  .sr-val   { color: var(--text); font-weight: 500; }
+
+  /* Loader spinner */
+  .spinner {
+    display: none; width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- TOP BANNER -->
+<div class="top-banner">
+  <div class="banner-inner">
+    <div class="banner-logo">🚇</div>
+    <div class="banner-title">
+      <h1>One Pune Card</h1>
+      <p>Pune Metro Rail Project &nbsp;|&nbsp; NCMC Prepaid Smart Card by HDFC Bank</p>
+    </div>
+    <div class="banner-badge">NCMC Enabled</div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs" role="navigation">
+  <ul>
+    <li><button class="active" onclick="showTab('overview', this)">Overview</button></li>
+    <li><button onclick="showTab('eform', this)">📋 Apply – E-Form</button></li>
+    <li><button onclick="showTab('status', this)">🔍 Track Application</button></li>
+    <li><button onclick="showTab('fees', this)">💰 Fees &amp; Charges</button></li>
+  </ul>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- ======================================================= -->
+  <!--  TAB 1 – OVERVIEW                                        -->
+  <!-- ======================================================= -->
+  <div id="tab-overview" class="section-panel active">
+
+    <!-- Quick-fact cards -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="ic-icon">💳</div>
+        <h3>What is One Pune Card?</h3>
+        <p>NCMC-compliant prepaid smart card co-issued by Pune Metro &amp; HDFC Bank. Tap &amp; travel, shop and more — one card for everything.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">🏷️</div>
+        <h3>10% Metro Discount</h3>
+        <p>Enjoy a flat 10% discount on all metro ticketing transactions when you use the One Pune Card.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">🛒</div>
+        <h3>Retail &amp; E-commerce</h3>
+        <p>Use the card for contactless purchases at retail stores and online merchants across India.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">📅</div>
+        <h3>Valid for 3 Years</h3>
+        <p>Card validity is 3 years from date of issuance. Renewal SMS is sent one month before expiry.</p>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <!-- How to get -->
+      <div class="ov-card span-full">
+        <h2>How to Get Your One Pune Card</h2>
+        <div class="steps-row">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-label">Fill E-Form online (this page) &amp; get Application ID</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-label">Visit nearest Pune Metro station counter</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-label">Show Application ID &amp; OVD documents</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-label">Receive OTP on registered mobile</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">5</div>
+            <div class="step-label">Pay card fee &amp; initial top-up. Card activated!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="ov-card">
+        <h2>Card Features</h2>
+        <ul>
+          <li><strong>Chip Balance:</strong> Up to ₹2,000 for offline metro Tap &amp; Pay</li>
+          <li><strong>Card Balance:</strong> For retail &amp; online transactions</li>
+          <li><strong>Daily Limit:</strong> 20 contactless transactions per day</li>
+          <li><strong>Per Transaction Limit:</strong> ₹2,000 contactless; no PIN needed below ₹5,000</li>
+          <li><strong>Add Value Machine (AVM):</strong> Insert card at metro station to sync chip balance after online top-up</li>
+          <li><strong>Max 4 cards</strong> per customer</li>
+        </ul>
+      </div>
+
+      <!-- Balance types -->
+      <div class="ov-card">
+        <h2>Balance Types Explained</h2>
+        <ul>
+          <li><strong>Total Balance</strong> – Money on card after all fees</li>
+          <li><strong>Chip Balance</strong> – Reserved for metro gate Tap &amp; Pay (max ₹2,000)</li>
+          <li><strong>Card / Host Balance</strong> – Total Balance minus Chip Balance; used for retail &amp; e-commerce</li>
+        </ul>
+        <br/>
+        <h2 style="margin-bottom:10px;">Top-Up Options</h2>
+        <ul>
+          <li>Metro station counter (min ₹50 / max ₹10,000)</li>
+          <li>Digital Kiosk / AVM at metro stations</li>
+          <li>Online via HDFC One Pune Card Customer Portal</li>
+          <li><em>After online top-up → insert card in AVM to sync chip balance</em></li>
+        </ul>
+      </div>
+
+      <!-- KYC -->
+      <div class="ov-card">
+        <h2>KYC Requirements</h2>
+        <ul>
+          <li><strong>Age 18+:</strong> PAN card + any one OVD (Voter ID / Passport / Driving Licence / NREGA Job Card / Aadhaar last 4 digits)</li>
+          <li><strong>Minors (13–18):</strong> Aadhaar last 4 digits + Guardian details (PAN not mandatory)</li>
+          <li><strong>Limited KYC:</strong> Max load ₹10,000/month; balance cannot exceed ₹10,000</li>
+          <li><strong>Full KYC</strong> must be completed within 2 years of issuance</li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div class="ov-card">
+        <h2>Support &amp; Contact</h2>
+        <ul>
+          <li>📞 <strong>Call Centre:</strong> 022-45000800</li>
+          <li>📞 <strong>Dispute / Lost:</strong> 080-35004500</li>
+          <li>🌐 <strong>Customer Portal:</strong> customerportal.hdfcbankonepune.in</li>
+          <li>❌ <strong>Lost/Stolen?</strong> Call immediately to block. Chip balance is <em>non-refundable</em> if lost.</li>
+          <li>🔄 <strong>Card inactive for 1 year</strong> → bank deactivates; requires top-up to reactivate</li>
+        </ul>
+      </div>
+    </div>
+  </div><!-- /tab-overview -->
+
+
+  <!-- ======================================================= -->
+  <!--  TAB 2 – E-FORM                                          -->
+  <!-- ======================================================= -->
+  <div id="tab-eform" class="section-panel">
+    <div class="form-card">
+      <div class="form-header">
+        <div class="form-header-icon">📋</div>
+        <div>
+          <h2>One Pune Card – Online Application E-Form</h2>
+          <p>Fill in the details below. You will receive an Application ID to collect your card at any Pune Metro station.</p>
+        </div>
+      </div>
+      <div class="form-body">
+
+        <!-- CARD TYPE -->
+        <div class="form-section-title">Select Card Type</div>
+        <div class="card-type-group">
+          <div class="card-type-opt">
+            <input type="radio" name="card_type" id="ct_standard" value="STANDARD" checked onchange="onCardTypeChange()"/>
+            <label for="ct_standard"><span class="ct-icon">💳</span> Standard</label>
+          </div>
+          <div class="card-type-opt">
+            <input type="radio" name="card_type" id="ct_student" value="STUDENT" onchange="onCardTypeChange()"/>
+            <label for="ct_student"><span class="ct-icon">🎓</span> Vidyarthi (Student)</label>
+          </div>
+          <div class="card-type-opt">
+            <input type="radio" name="card_type" id="ct_senior" value="SENIOR" onchange="onCardTypeChange()"/>
+            <label for="ct_senior"><span class="ct-icon">👴</span> Senior Citizen</label>
+          </div>
+        </div>
+
+        <!-- PERSONAL DETAILS -->
+        <div class="form-section-title">Personal Details</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="full_name">Full Name (as per ID proof) <span class="req">*</span></label>
+            <input type="text" id="full_name" placeholder="e.g. Ashwini Sonmali" autocomplete="name"/>
+          </div>
+          <div class="field">
+            <label for="dob">Date of Birth <span class="req">*</span></label>
+            <input type="date" id="dob" max="" onchange="onDobChange()"/>
+          </div>
+        </div>
+        <div class="form-row three">
+          <div class="field">
+            <label for="gender">Gender <span class="req">*</span></label>
+            <select id="gender">
+              <option value="">-- Select --</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other / Prefer not to say</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mobile">Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="mobile" placeholder="10-digit mobile" maxlength="10"/>
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="optional"/>
+          </div>
+        </div>
+
+        <!-- ADDRESS -->
+        <div class="form-section-title">Address</div>
+        <div class="form-row full">
+          <div class="field">
+            <label for="address_line1">Address Line 1 <span class="req">*</span></label>
+            <input type="text" id="address_line1" placeholder="Flat / House No., Building, Street"/>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label for="address_line2">Address Line 2</label>
+            <input type="text" id="address_line2" placeholder="Landmark, Area (optional)"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="city">City <span class="req">*</span></label>
+            <input type="text" id="city" value="Pune" placeholder="Pune"/>
+          </div>
+          <div class="field">
+            <label for="pincode">PIN Code <span class="req">*</span></label>
+            <input type="text" id="pincode" placeholder="6-digit PIN" maxlength="6"/>
+          </div>
+        </div>
+
+        <!-- KYC -->
+        <div class="form-section-title">KYC &amp; Identity Proof</div>
+        <div class="field">
+          <label>KYC Type <span class="req">*</span></label>
+          <div class="kyc-toggle">
+            <button type="button" class="kyc-btn active" onclick="setKYC('LIMITED', this)">
+              Limited KYC<br/><small style="font-weight:400;font-size:.75rem;">Max ₹10,000 load/month</small>
+            </button>
+            <button type="button" class="kyc-btn" onclick="setKYC('FULL', this)">
+              Full KYC<br/><small style="font-weight:400;font-size:.75rem;">Upgrade at station with OVD docs</small>
+            </button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="id_type">OVD Document Type <span class="req">*</span></label>
+            <select id="id_type" onchange="onIdTypeChange()">
+              <option value="">-- Select Document --</option>
+              <option value="AADHAAR">Aadhaar Card (last 4 digits)</option>
+              <option value="VOTER_ID">Voter ID Card</option>
+              <option value="PASSPORT">Passport</option>
+              <option value="DRIVING_LICENCE">Driving Licence</option>
+              <option value="NREGA">NREGA Job Card</option>
+              <option value="PAN">PAN Card</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="id_number" id="id_number_label">Document Number <span class="req">*</span></label>
+            <input type="text" id="id_number" placeholder="Enter document number"/>
+            <span class="hint" id="id_hint"></span>
+          </div>
+        </div>
+
+        <!-- PAN – shown for 18+ -->
+        <div class="conditional" id="pan-section">
+          <div class="form-row full">
+            <div class="field">
+              <label for="pan_number">PAN Card Number <span class="req">*</span></label>
+              <input type="text" id="pan_number" placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase"/>
+              <span class="hint">Mandatory for applicants aged 18 and above.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT DETAILS – shown for STUDENT card type -->
+        <div class="conditional" id="student-section">
+          <div class="form-section-title">Student Details</div>
+          <div class="form-row">
+            <div class="field">
+              <label for="institution_name">Institution / College Name <span class="req">*</span></label>
+              <input type="text" id="institution_name" placeholder="e.g. Savitribai Phule Pune University"/>
+            </div>
+            <div class="field">
+              <label for="student_id_number">Student ID / Enrollment Number <span class="req">*</span></label>
+              <input type="text" id="student_id_number" placeholder="College ID number"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- GUARDIAN – shown for minors (under 18) -->
+        <div class="conditional" id="guardian-section">
+          <div class="form-section-title">Guardian Details (required for minors)</div>
+          <div class="form-row three">
+            <div class="field">
+              <label for="guardian_name">Guardian Full Name <span class="req">*</span></label>
+              <input type="text" id="guardian_name" placeholder="Parent / Guardian name"/>
+            </div>
+            <div class="field">
+              <label for="guardian_mobile">Guardian Mobile <span class="req">*</span></label>
+              <input type="tel" id="guardian_mobile" placeholder="10-digit mobile" maxlength="10"/>
+            </div>
+            <div class="field">
+              <label for="guardian_relation">Relation <span class="req">*</span></label>
+              <select id="guardian_relation">
+                <option value="">-- Select --</option>
+                <option value="FATHER">Father</option>
+                <option value="MOTHER">Mother</option>
+                <option value="GUARDIAN">Guardian</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- INITIAL LOAD -->
+        <div class="form-section-title">Initial Top-Up Amount</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="initial_load_amount">Amount to Load on Card (₹) <span class="req">*</span></label>
+            <input type="number" id="initial_load_amount" value="200" min="50" max="10000" step="50"/>
+            <span class="hint">Minimum ₹50 · Maximum ₹10,000. Pay at station counter when collecting your card.</span>
+          </div>
+        </div>
+
+        <!-- DECLARATION -->
+        <div style="background:#f0f4ff;border-radius:8px;padding:14px 16px;margin:18px 0 20px;font-size:.83rem;color:var(--muted);line-height:1.6;">
+          <strong style="color:var(--blue);">Declaration:</strong> I hereby declare that the information provided above is true and correct. I agree to the Terms &amp; Conditions of the One Pune Card issued by Pune Metro Rail Project and HDFC Bank. I understand that the card is subject to KYC compliance and applicable NCMC guidelines.
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+          <span id="btnText">Submit Application →</span>
+          <div class="spinner" id="spinner"></div>
+        </button>
+
+        <!-- Success box -->
+        <div class="result-box success" id="successBox">
+          <div class="rb-icon">✅</div>
+          <h3>Application Submitted Successfully!</h3>
+          <p>Your Application ID is:</p>
+          <div class="rb-id" id="appIdDisplay"></div>
+          <p style="margin-top:14px;">Visit your nearest <strong>Pune Metro station</strong> with this Application ID and your original OVD documents. An OTP will be sent to your registered mobile to verify and collect your card.</p>
+        </div>
+
+        <!-- Error box -->
+        <div class="result-box error" id="errorBox">
+          <div class="rb-icon">❌</div>
+          <h3>Submission Failed</h3>
+          <p id="errorMsg">Something went wrong. Please try again.</p>
+        </div>
+
+      </div><!-- /form-body -->
+    </div><!-- /form-card -->
+  </div><!-- /tab-eform -->
+
+
+  <!-- ======================================================= -->
+  <!--  TAB 3 – STATUS CHECKER                                  -->
+  <!-- ======================================================= -->
+  <div id="tab-status" class="section-panel">
+    <div class="status-card">
+      <h2>🔍 Track Your Application</h2>
+      <p>Enter the Application ID you received after submitting the e-form to check its current status.</p>
+      <div class="status-input-row">
+        <input type="text" id="trackId" placeholder="e.g. OPC-4821" style="text-transform:uppercase"/>
+        <button class="btn-check" onclick="checkStatus()">Check</button>
+      </div>
+      <div class="status-result" id="statusResult"></div>
+    </div>
+  </div><!-- /tab-status -->
+
+
+  <!-- ======================================================= -->
+  <!--  TAB 4 – FEES                                            -->
+  <!-- ======================================================= -->
+  <div id="tab-fees" class="section-panel">
+    <div class="ov-card" style="margin-bottom:22px;">
+      <h2>Fees &amp; Charges</h2>
+      <table class="fee-table">
+        <thead>
+          <tr><th>Charge Head</th><th>Amount</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Card Issuance</td><td>₹100 + 18% GST</td><td>One-time, paid at station counter</td></tr>
+          <tr><td>Annual Fee</td><td>₹75 + GST</td><td>Per year</td></tr>
+          <tr><td>Reload / Top-Up</td><td>1.8% of recharge value or ₹12 (whichever is less) + GST</td><td>Min reload ₹50 / Max ₹10,000</td></tr>
+          <tr><td>Card Re-issuance / Replacement</td><td>₹150 + GST</td><td>At station counter</td></tr>
+          <tr><td>Balance Enquiry</td><td>Free</td><td>At AVM, kiosk or customer portal</td></tr>
+          <tr><td>Student Card Issuance</td><td>₹150 + GST</td><td>Annual fee ₹75 + GST</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:12px;">All charges are exclusive of GST and subject to change per Pune Metro Rail Project guidelines.</p>
+    </div>
+    <div class="ov-card">
+      <h2>Chip Balance Limits</h2>
+      <table class="fee-table">
+        <thead>
+          <tr><th>Parameter</th><th>Limit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Maximum Chip Balance</td><td>₹2,000</td></tr>
+          <tr><td>Maximum Total Card Balance (Limited KYC)</td><td>₹10,000</td></tr>
+          <tr><td>Monthly Load Limit (Limited KYC)</td><td>₹10,000</td></tr>
+          <tr><td>Per contactless transaction</td><td>₹2,000</td></tr>
+          <tr><td>Daily contactless transactions</td><td>20</td></tr>
+          <tr><td>PIN required above</td><td>₹5,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /tab-fees -->
+
+</div><!-- /page-wrap -->
+
+<script>
+  // ─── TAB SWITCHING ────────────────────────────────────────
+  function showTab(id, btn) {
+    document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tabs button').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ─── KYC TOGGLE ──────────────────────────────────────────
+  let selectedKYC = 'LIMITED';
+  function setKYC(val, btn) {
+    selectedKYC = val;
+    document.querySelectorAll('.kyc-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ─── CARD TYPE CHANGE ────────────────────────────────────
+  function onCardTypeChange() {
+    const ct = document.querySelector('input[name=card_type]:checked').value;
+    const studentSec = document.getElementById('student-section');
+    if (ct === 'STUDENT') {
+      studentSec.classList.add('visible');
+    } else {
+      studentSec.classList.remove('visible');
+    }
+  }
+
+  // ─── DOB CHANGE → show/hide guardian & PAN ────────────────
+  function onDobChange() {
+    const dob = document.getElementById('dob').value;
+    if (!dob) return;
+    const age = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 3600 * 1000));
+    const guardianSec = document.getElementById('guardian-section');
+    const panSec = document.getElementById('pan-section');
+    guardianSec.classList.toggle('visible', age < 18);
+    panSec.classList.toggle('visible', age >= 18);
+  }
+
+  // ─── ID TYPE CHANGE → update hint ─────────────────────────
+  function onIdTypeChange() {
+    const type = document.getElementById('id_type').value;
+    const hint = document.getElementById('id_hint');
+    const inp  = document.getElementById('id_number');
+    const hints = {
+      'AADHAAR': 'Enter last 4 digits of your Aadhaar number only.',
+      'VOTER_ID': 'Enter your Voter ID (EPIC) number.',
+      'PASSPORT': 'Enter your Passport number.',
+      'DRIVING_LICENCE': 'Enter your Driving Licence number.',
+      'NREGA': 'Enter your NREGA Job Card number.',
+      'PAN': 'Enter your 10-digit PAN number.',
+    };
+    hint.textContent = hints[type] || '';
+    inp.maxLength = type === 'AADHAAR' ? 4 : type === 'PAN' ? 10 : 30;
+    inp.placeholder = type === 'AADHAAR' ? 'Last 4 digits' : 'Enter number';
+  }
+
+  // ─── FORM SUBMIT ──────────────────────────────────────────
+  async function submitForm() {
+    // Hide previous results
+    document.getElementById('successBox').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
+
+    // Collect values
+    const get = id => document.getElementById(id).value.trim();
+    const fullName  = get('full_name');
+    const dob       = get('dob');
+    const gender    = get('gender');
+    const mobile    = get('mobile');
+    const email     = get('email');
+    const addr1     = get('address_line1');
+    const city      = get('city');
+    const pincode   = get('pincode');
+    const idType    = get('id_type');
+    const idNumber  = get('id_number');
+    const cardType  = document.querySelector('input[name=card_type]:checked').value;
+    const loadAmt   = parseInt(get('initial_load_amount')) || 100;
+
+    // Basic validation
+    if (!fullName)  { showError('Full name is required.'); return; }
+    if (!dob)       { showError('Date of birth is required.'); return; }
+    if (!gender)    { showError('Please select gender.'); return; }
+    if (!/^\d{10}$/.test(mobile)) { showError('Please enter a valid 10-digit mobile number.'); return; }
+    if (!addr1)     { showError('Address Line 1 is required.'); return; }
+    if (!city)      { showError('City is required.'); return; }
+    if (!/^\d{6}$/.test(pincode)) { showError('Please enter a valid 6-digit PIN code.'); return; }
+    if (!idType)    { showError('Please select your OVD document type.'); return; }
+    if (!idNumber)  { showError('Please enter your document number.'); return; }
+    if (loadAmt < 50) { showError('Minimum initial load amount is ₹50.'); return; }
+
+    // Age check
+    const age = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 3600 * 1000));
+    if (age >= 18) {
+      const pan = get('pan_number');
+      if (!pan || pan.length < 10) { showError('PAN card number is mandatory for applicants aged 18 and above.'); return; }
+    }
+
+    // Build payload
+    const payload = {
+      full_name: fullName, dob, gender, mobile, email,
+      address_line1: addr1, address_line2: get('address_line2'),
+      city, pincode,
+      kyc_type: selectedKYC,
+      id_type: idType, id_number: idNumber, pan_number: get('pan_number'),
+      card_type: cardType,
+      student_id_number: get('student_id_number'),
+      institution_name:  get('institution_name'),
+      guardian_name:     get('guardian_name'),
+      guardian_mobile:   get('guardian_mobile'),
+      guardian_relation: get('guardian_relation'),
+      initial_load_amount: loadAmt
+    };
+
+    // Show loading
+    const btn = document.getElementById('submitBtn');
+    const txt = document.getElementById('btnText');
+    const spinner = document.getElementById('spinner');
+    btn.disabled = true;
+    txt.style.display = 'none';
+    spinner.style.display = 'block';
+
+    try {
+      const res = await fetch('/api/onecard/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById('appIdDisplay').textContent = data.applicationId;
+        document.getElementById('successBox').style.display = 'block';
+        // Scroll to success
+        document.getElementById('successBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        showError(data.message || 'Submission failed. Please try again.');
+      }
+    } catch (err) {
+      showError('Network error. Please check your connection and try again.');
+    } finally {
+      btn.disabled = false;
+      txt.style.display = 'inline';
+      spinner.style.display = 'none';
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('errorMsg').textContent = msg;
+    const box = document.getElementById('errorBox');
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ─── STATUS CHECKER ───────────────────────────────────────
+  async function checkStatus() {
+    const appId = document.getElementById('trackId').value.trim().toUpperCase();
+    if (!appId) { alert('Please enter an Application ID.'); return; }
+
+    const resultDiv = document.getElementById('statusResult');
+    resultDiv.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/onecard/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicationId: appId })
+      });
+      const d = await res.json();
+
+      if (d.found) {
+        const badgeClass = 'badge-' + d.status;
+        const ucrnRow = d.ucrn ? `<div class="sr-row"><span class="sr-label">UCRN</span><span class="sr-val">${d.ucrn}</span></div>` : '';
+        resultDiv.innerHTML = `
+          <div class="sr-row"><span class="sr-label">Application ID</span><span class="sr-val">${d.id}</span></div>
+          <div class="sr-row"><span class="sr-label">Applicant</span><span class="sr-val">${d.name}</span></div>
+          <div class="sr-row"><span class="sr-label">Card Type</span><span class="sr-val">${d.cardType}</span></div>
+          <div class="sr-row"><span class="sr-label">Applied On</span><span class="sr-val">${d.appliedOn}</span></div>
+          <div class="sr-row"><span class="sr-label">Status</span><span class="sr-val"><span class="status-badge ${badgeClass}">${d.status}</span></span></div>
+          ${ucrnRow}
+        `;
+        resultDiv.style.display = 'block';
+      } else {
+        resultDiv.innerHTML = '<p style="color:var(--red);font-weight:600;">No application found for this ID. Please check and try again.</p>';
+        resultDiv.style.display = 'block';
+      }
+    } catch(e) {
+      resultDiv.innerHTML = '<p style="color:var(--red);">Network error. Please try again.</p>';
+      resultDiv.style.display = 'block';
+    }
+  }
+
+  // Set max DOB to today
+  document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

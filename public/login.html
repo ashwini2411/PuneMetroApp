@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pune Metro App</title>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <!-- Logo -->
+        <div style="text-align: center; margin-bottom: 5px;">
+            <img src="images/logo.png" alt="Pune Metro Logo" style="width: 100px; height: 100px; object-fit: contain;">
+        </div>
+        <div class="login-title">Pune Metro Login</div>
+        
+        <div class="login-form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username">
+        </div>
+        
+        <div class="login-form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password">
+        </div>
+        
+        <div class="login-btn-container">
+            <button class="login-btn" onclick="attemptLogin()">Login</button>
+        </div>
+        
+        <!-- Quick error message display -->
+        <div id="error-msg" style="color: red; margin-top: 10px; font-size: 12px;"></div>
+    </div>
+
+    <script>
+        async function attemptLogin() {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+            const errorDiv = document.getElementById("error-msg");
+
+            if(!user || !pass) {
+                errorDiv.innerText = "Please enter username and password";
+                return;
+            }
+
+            try {
+                // Call our newly forming Java Server API
+                const resp = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+
+                const data = await resp.json();
+
+                if(data.success) {
+                    // Redirect based on role
+                    if(data.role === 'admin') {
+                        window.location.href = "admin.html";
+                    } else {
+                        window.location.href = "dashboard.html";
+                    }
+                } else {
+                    errorDiv.innerText = "Invalid credentials";
+                }
+            } catch (err) {
+                errorDiv.innerText = "Error connecting to server.";
+            }
+        }
+    </script>
+</body>
+</html>

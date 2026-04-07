@@ -1,0 +1,341 @@
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", "SansSerif", sans-serif;
+}
+
+body {
+    background-color: #F5F6FA; /* C_BG */
+    color: #263238; /* C_TEXT_DK */
+    overflow-x: hidden;
+}
+
+/* =========================================
+   LOGIN PAGE STYLES (Match Swing UI)
+   ========================================= */
+.login-body {
+    background-color: #F0FFFF; /* Azure background from Swing */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-container {
+    background-color: transparent;
+    padding: 20px;
+    width: 380px;
+    text-align: center;
+}
+
+.login-logo {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 15px auto;
+    background-color: #E53935; /* Fallback PM logo if image fails */
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.login-title {
+    font-family: "Times New Roman", serif;
+    font-size: 24px;
+    font-weight: bold;
+    color: #1E88E5; /* new Color(30, 136, 229) */
+    margin-bottom: 25px;
+}
+
+.login-form-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    justify-content: center;
+}
+
+.login-form-group label {
+    font-size: 14px;
+    width: 80px;
+    text-align: right;
+    margin-right: 10px;
+}
+
+.login-form-group input {
+    font-size: 14px;
+    padding: 6px;
+    width: 180px;
+    border: 1px solid #ccc;
+}
+
+.login-btn-container {
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+.login-btn {
+    font-family: "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: #2196F3; /* new Color(33, 150, 243) */
+    color: white;
+    border: none;
+    padding: 8px 30px;
+    cursor: pointer;
+}
+
+.login-btn:hover {
+    background-color: #1976D2;
+}
+
+.login-hint {
+    font-size: 11px;
+    font-style: italic;
+    color: gray;
+}
+
+/* =========================================
+   DASHBOARD HEADER (Match Swing UI)
+   ========================================= */
+.dashboard-header {
+    background: linear-gradient(to right, #1A237E, #3949AB);
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Background circles for header */
+.dashboard-header::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 160px;
+    height: 160px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1;
+}
+
+.pm-logo {
+    background-color: #E53935;
+    color: white;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.header-titles .title {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.header-titles .subtitle {
+    color: #C5CAE9;
+    font-size: 10px;
+}
+
+.header-right {
+    z-index: 1;
+}
+
+.live-badge {
+    background-color: rgba(229, 57, 53, 0.78);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 4px;
+}
+
+/* =========================================
+   DASHBOARD CENTED CONTENT
+   ========================================= */
+.dashboard-center {
+    padding: 16px 24px;
+    max-width: 800px; /* Optional cap */
+    margin: 0 auto;
+}
+
+.section-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #90A4AE;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+/* Tile Grid */
+.tile-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+/* Fixed size tiles like the Swing grid */
+.tile {
+    background-color: #FFFFFF;
+    border: 1px solid #E8EAF6;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    width: 140px;
+    height: 110px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.tile:hover {
+    border-color: #3949AB; /* C_INDIGO hover effect */
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(57, 73, 171, 0.1);
+}
+
+.tile-icon-wrap {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.tile-label {
+    font-size: 11px;
+    font-weight: bold;
+    color: #263238;
+    text-align: center;
+}
+
+/* =========================================
+   STATUS BAR
+   ========================================= */
+.status-bar {
+    background-color: #1A237E;
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    color: #90CAF9;
+    font-size: 10px;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
+/* =========================================
+   DYNAMIC DIALOGS & MODALS
+   ========================================= */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* A modal box matching the Swing booking dialog */
+.modal-box {
+    background-color: white;
+    width: 400px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    overflow: hidden;
+    position: relative;
+}
+
+.modal-content {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Specific styling for the Book Ticket modal internals to match */
+.modal-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.modal-header-icon {
+    width: 42px;
+    height: 42px;
+    background-color: #E8EAF6;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+}
+
+.modal-header-text .title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #1A237E;
+}
+
+.modal-header-text .sub {
+    font-size: 10px;
+    color: #7986CB;
+}
+
+.modal-divider {
+    border: none;
+    border-top: 1px solid #E8EAF6;
+    margin: 0;
+}
+
+/* Pay Button */
+.pay-btn {
+    background: linear-gradient(to right, #E53935, #EF5350);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    width: 100%;
+    cursor: pointer;
+}
+
+.close-modal {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #90A4AE;
+}

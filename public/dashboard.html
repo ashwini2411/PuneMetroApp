@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pune Metro App</title>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-left">
+            <div class="pm-logo">PM</div>
+            <div class="header-titles">
+                <div class="title">Pune Metro</div>
+                <div class="subtitle">Aqua Line · Purple Line</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="live-badge">● Live</div>
+        </div>
+    </header>
+
+    <!-- Center Scroll Dashboard (similar to Swing BoxLayout) -->
+    <div class="dashboard-center">
+        <div class="section-label">Ticketing</div>
+        <div class="tile-grid">
+            <div class="tile" onclick="openBookModal()">
+                <div class="tile-icon-wrap" style="background-color: #FFEBEE;">🎫</div>
+                <div class="tile-label">Book Ticket</div>
+            </div>
+            <div class="tile" onclick="viewTicket()">
+                <div class="tile-icon-wrap" style="background-color: #E3F2FD;">🗂</div>
+                <div class="tile-label">View Ticket</div>
+            </div>
+            <div class="tile" onclick="document.getElementById('fareModal').style.display='flex'">
+                <div class="tile-icon-wrap" style="background-color: #E8F5E9;">💰</div>
+                <div class="tile-label">Fare Enquiry</div>
+            </div>
+        </div>
+
+        <div class="section-label">Services</div>
+        <div class="tile-grid">
+            <div class="tile" onclick="document.getElementById('lostFoundModal').style.display='flex'">
+                <div class="tile-icon-wrap" style="background-color: #FCE4EC;">👜</div>
+                <div class="tile-label">Lost & Found</div>
+            </div>
+            <a href="onePuneCard.html" id="onePuneCard">
+            <div class="tile">
+              <div class="tile-icon-wrap" style="background-color: #E8EAF6;">💳</div>
+              <div class="tile-label">One-Pune Card</div>
+             </div>
+            </a>
+            <div class="tile" onclick="document.getElementById('exploreModal').style.display='flex'">
+                <div class="tile-icon-wrap" style="background-color: #E0F2F1;">🏛</div>
+                <div class="tile-label">Explore Pune</div>
+            </div>
+        </div>
+
+        <div class="section-label">Info</div>
+        <div class="tile-grid">
+            <div class="tile" onclick="document.getElementById('mapModal').style.display='flex'">
+                <div class="tile-icon-wrap" style="background-color: #F3E5F5;">🗺</div>
+                <div class="tile-label">Metro Map</div>
+            </div>
+            <div class="tile" onclick="document.getElementById('timeTableModal').style.display='flex'">
+                <div class="tile-icon-wrap" style="background-color: #FFF8E1;">🕐</div>
+                <div class="tile-label">Time Table</div>
+            </div>
+            <div class="tile" onclick="document.getElementById('helpModal').style.display='flex'">
+                <div class="tile-icon-wrap" style="background-color: #E0F7FA;">❓</div>
+                <div class="tile-label">Help</div>
+            </div>
+            <div class="tile" onclick="showMessage('📞 Customer Care', 'Helpline: +91-1234567890\nAvailable 6 AM – 10 PM daily.', 'info')">
+                <div class="tile-icon-wrap" style="background-color: #FCE4EC;">📞</div>
+                <div class="tile-label">Customer Care</div>
+            </div>
+        </div>
+
+        <div class="section-label">Medical</div>
+        <div class="tile-grid">
+            <div class="tile" onclick="openClaimDialog()">
+                <div class="tile-icon-wrap" style="background-color: #E8F5E9;">🏥</div>
+                <div class="tile-label">Medical Claim</div>
+            </div>
+            <div class="tile" onclick="checkClaimStatus()">
+                <div class="tile-icon-wrap" style="background-color: #FFF3E0;">📋</div>
+                <div class="tile-label">Check Claim Status</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div>●  All systems operational</div>
+        <div>v2.0 Web</div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="bookModal">
+        <div class="modal-box">
+            <span class="close-modal" onclick="closeBookModal()">&times;</span>
+            <div class="modal-content">
+                <div class="modal-header-row">
+                    <div class="modal-header-icon">🎫</div>
+                    <div class="modal-header-text">
+                        <div class="title">Book Your Ticket</div>
+                        <div class="sub">Select source & destination station</div>
+                    </div>
+                </div>
+                <hr class="modal-divider">
+                
+                <div style="background:#F8F9FF; border:1px solid #E8EAF6; padding:10px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="text-align:center;">
+                        <div style="font-weight:bold; color:#1A237E;" id="previewSrc">Vanaz</div>
+                        <div style="font-size:10px; color:#90A4AE;">Aqua Line</div>
+                    </div>
+                    <div style="color:#E53935; font-weight:bold;">→</div>
+                    <div style="text-align:center;">
+                        <div style="font-weight:bold; color:#1A237E;" id="previewDst">Vanaz</div>
+                        <div style="font-size:10px; color:#90A4AE;">Aqua Line</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <label style="font-size:10px; font-weight:bold; color:#546E7A;">SOURCE STATION</label>
+                    <select id="srcStation" onchange="updateFare()" style="padding:8px; border:1px solid #E0E0E0; border-radius:4px;">
+                        <option>Vanaz</option><option>Anand Nagar</option><option>Nal Stop</option><option>Garware College</option><option>Deccan Gymkhana</option><option>PMC</option><option>Mangalwar Peth</option><option>Pune Station</option><option>Ruby Hall Clinic</option><option>Bund Garden</option><option>Yerwada</option><option>Kalyani Nagar</option><option>Ramwadi</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <label style="font-size:10px; font-weight:bold; color:#546E7A;">DESTINATION STATION</label>
+                    <select id="dstStation" onchange="updateFare()" style="padding:8px; border:1px solid #E0E0E0; border-radius:4px;">
+                        <option>Vanaz</option><option>Anand Nagar</option><option>Nal Stop</option><option>Garware College</option><option>Deccan Gymkhana</option><option>PMC</option><option>Mangalwar Peth</option><option>Pune Station</option><option>Ruby Hall Clinic</option><option>Bund Garden</option><option>Yerwada</option><option>Kalyani Nagar</option><option>Ramwadi</option>
+                    </select>
+                </div>
+
+                <div style="background:#E8EAF6; border:1px solid #E8EAF6; padding:12px 16px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:10px; font-weight:bold; color:#5C6BC0;">TOTAL FARE</div>
+                        <div style="font-size:10px; color:#90A4AE;">1 passenger · Token</div>
+                    </div>
+                    <div style="font-size:24px; font-weight:bold; color:#1A237E;" id="fareAmount">₹ 0</div>
+                </div>
+
+                <button class="pay-btn" onclick="startPayment()">💳   Proceed to Pay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scan to Pay Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-box" style="width:300px;">
+            <div class="modal-content" style="align-items:center; text-align:center;">
+                <div style="font-weight:bold; font-size:16px; margin-bottom:10px;" id="payInstruction">Scan QR below to pay ₹0</div>
+                <img id="paymentQrImage" src="" alt="UPI QR" style="width:200px; height:200px; margin-bottom:15px;" />
+                <button style="background:#4CAF50; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; width:100%; cursor:pointer;" onclick="confirmPayment()">Confirm Payment (Simulate)</button>
+                <button style="background:transparent; color:#90A4AE; border:none; margin-top:5px; cursor:pointer;" onclick="document.getElementById('paymentModal').style.display='none'">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Ticket Modal -->
+    <div class="modal-overlay" id="viewTicketModal">
+        <div class="modal-box" style="width:320px;">
+            <span class="close-modal" onclick="document.getElementById('viewTicketModal').style.display='none'">&times;</span>
+            <div class="modal-content" style="align-items:center; gap:8px;">
+                <h3 style="margin-top:0; color:#1A237E; width:100%; text-align:left;">🎫 Your E-Ticket</h3>
+                <div style="width:100%; text-align:left; font-size:14px; margin-bottom:10px; line-height:1.5;">
+                    <div style="font-weight:bold;">Ticket ID: <span id="vTktId"></span></div>
+                    <div>From: <span id="vTktSrc"></span></div>
+                    <div>To: <span id="vTktDst"></span></div>
+                    <div>Fare: ₹<span id="vTktFare"></span></div>
+                </div>
+                <img id="ticketQrImage" src="" alt="Ticket QR" style="width:200px; height:200px;" />
+                <div style="font-size:12px; color:#546E7A; margin-top:10px;">Scan this QR at the entrance gate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medical Claim Modal -->
+    <div class="modal-overlay" id="claimModal">
+        <div class="modal-box" style="width: 500px;">
+            <div style="background-color: #1A237E; padding: 10px 14px; display: flex; align-items: center; color: white;">
+                <h3 style="margin:0; font-size:15px;">🏥 Medical Insurance Claim</h3>
+            </div>
+            <div class="modal-content" style="padding: 18px 22px;">
+                <div style="display: grid; grid-template-columns: 35% 65%; gap: 10px; align-items: center; font-size: 13px;">
+                    <label style="color: #546E7A;">Passenger Name *</label><input type="text" id="cName" style="padding:4px;" />
+                    <label style="color: #546E7A;">Ticket Details</label><input type="text" id="cTicket" style="padding:4px;" />
+                    <label style="color: #546E7A;">Date of Incident *</label><input type="text" id="cDate" placeholder="DD/MM/YYYY" style="padding:4px;" />
+                    <label style="color: #546E7A;">Hospital Name *</label><input type="text" id="cHospital" style="padding:4px;" />
+                    <label style="color: #546E7A;">Doctor Name *</label><input type="text" id="cDoctor" style="padding:4px;" />
+                    <label style="color: #546E7A;">Claim Amount (₹) *</label><input type="text" id="cAmount" style="padding:4px;" />
+                    
+                    <label style="color: #546E7A; grid-column: span 2; margin-top: 5px;">Injury / Treatment Details *</label>
+                    <textarea id="cDetails" rows="3" style="grid-column: span 2; padding:4px; resize:none;"></textarea>
+                    
+                    <label style="color: #546E7A;">Upload Document *</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="file" id="cFile" accept=".pdf,.jpg,.jpeg,.png" style="width: 200px; font-size: 11px;" />
+                    </div>
+                </div>
+                
+                <div style="font-size: 10px; font-style: italic; color: #90A4AE; margin-top: 10px;">
+                    * All fields required. Claim amount: ₹500 – ₹2,00,000. Accepted docs: PDF, JPG, PNG.
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 15px; background: #F5F6FA; padding: 10px;">
+                    <button style="border:none; background:transparent; cursor:pointer;" onclick="document.getElementById('claimModal').style.display='none'">Cancel</button>
+                    <button style="background: #1A237E; color: white; border: none; padding: 8px 16px; font-weight: bold; cursor: pointer;" onclick="submitClaim()">Submit Claim</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fare Enquiry Modal -->
+    <div class="modal-overlay" id="fareModal">
+        <div class="modal-box" style="width: 400px;">
+            <span class="close-modal" onclick="document.getElementById('fareModal').style.display='none'">&times;</span>
+            <div class="modal-content" style="padding: 18px 22px;">
+                <h3 style="margin-top:0; color:#1A237E; text-align:center;">💰 Dynamic Fare Calculator</h3>
+                <p style="font-size:12px; color:#546E7A; text-align:center; margin-bottom:15px;">
+                    Minimum fare is <b>₹15</b>. Every subsequent station adds <b>₹7</b>.
+                </p>
+                
+                <div style="display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
+                    <label style="font-size:10px; font-weight:bold; color:#546E7A;">SOURCE STATION</label>
+                    <select id="fSrcStation" onchange="calcEnquiryFare()" style="padding:8px; border:1px solid #E0E0E0; border-radius:4px;">
+                        <option>Vanaz</option><option>Anand Nagar</option><option>Nal Stop</option><option>Garware College</option><option>Deccan Gymkhana</option><option>PMC</option><option>Mangalwar Peth</option><option>Pune Station</option><option>Ruby Hall Clinic</option><option>Bund Garden</option><option>Yerwada</option><option>Kalyani Nagar</option><option>Ramwadi</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:4px; margin-bottom:15px;">
+                    <label style="font-size:10px; font-weight:bold; color:#546E7A;">DESTINATION STATION</label>
+                    <select id="fDstStation" onchange="calcEnquiryFare()" style="padding:8px; border:1px solid #E0E0E0; border-radius:4px;">
+                        <option>Vanaz</option><option>Anand Nagar</option><option>Nal Stop</option><option>Garware College</option><option>Deccan Gymkhana</option><option>PMC</option><option>Mangalwar Peth</option><option>Pune Station</option><option>Ruby Hall Clinic</option><option>Bund Garden</option><option>Yerwada</option><option>Kalyani Nagar</option><option selected>Ramwadi</option>
+                    </select>
+                </div>
+
+                <div style="background:#E8EAF6; padding:15px; border-radius:4px; text-align:center;">
+                    <div style="font-size:12px; font-weight:bold; color:#5C6BC0; margin-bottom:5px;">CALCULATED FARE</div>
+                    <div style="font-size:32px; font-weight:bold; color:#1A237E;" id="fAmount">₹ 92</div>
+                    <div style="font-size:11px; color:#90A4AE; margin-top:5px;" id="fStops">12 stops</div>
+                </div>
+
+                <div style="display:flex; justify-content:center; margin-top:20px;">
+                    <button style="background:#1A237E; color:white; border:none; padding:8px 28px; font-weight:bold; cursor:pointer; border-radius:4px;" onclick="document.getElementById('fareModal').style.display='none'">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metro Map Modal -->
+    <div class="modal-overlay" id="mapModal">
+        <div class="modal-box" style="width: 800px; max-width: 95vw;">
+            <div style="background-color: #1A237E; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: white;">
+                <h3 style="margin:0; font-size:16px;">🗺 Pune Metro Route Map (Vanaz to Ramwadi)</h3>
+                <span style="cursor:pointer; font-size:24px; font-weight:bold;" onclick="document.getElementById('mapModal').style.display='none'">&times;</span>
+            </div>
+            <div class="modal-content" style="padding: 15px; background:#F5F6FA; overflow:auto; max-height: 75vh; text-align:center;">
+                <img src="images/map.png" alt="Pune Metro Map" style="max-width: 100%; height: auto; border: 1px solid #CFD8DC; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 4px;" />
+                <p style="font-size:12px; color:#546E7A; margin-top:15px; font-weight:bold;">Pune Metro Official Route Map</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Table Modal -->
+    <div class="modal-overlay" id="timeTableModal">
+        <div class="modal-box" style="width: 800px; max-width: 95vw;">
+            <div style="background-color: #1A237E; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: white;">
+                <h3 style="margin:0; font-size:16px;">🕐 Pune Metro Time Table</h3>
+                <span style="cursor:pointer; font-size:24px; font-weight:bold;" onclick="document.getElementById('timeTableModal').style.display='none'">&times;</span>
+            </div>
+            <div class="modal-content" style="padding: 15px; background:#F5F6FA; overflow:auto; max-height: 75vh; text-align:center;">
+                <img src="images/time_table.png" alt="Pune Metro Time Table" style="max-width: 100%; height: auto; border: 1px solid #CFD8DC; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 4px;" />
+                <p style="font-size:12px; color:#546E7A; margin-top:15px; font-weight:bold;">Pune Metro Official Time Table</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal-box" style="width: 600px; max-width: 95vw;">
+            <div style="background-color: #1A237E; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: white;">
+                <h3 style="margin:0; font-size:16px;">❓ Help Center</h3>
+                <span class="close-modal" onclick="document.getElementById('helpModal').style.display='none'" style="cursor:pointer; font-size:24px; font-weight:bold; color:white;">&times;</span>
+            </div>
+            <div class="modal-content" style="padding: 20px; background:#F5F6FA; overflow:auto; max-height: 75vh; text-align:left;">
+                
+                <h4 style="color:#1A237E; border-bottom:1px solid #CFD8DC; padding-bottom:5px; margin-top:0;">📋 Frequently Asked Questions (FAQ)</h4>
+                
+                <div style="margin-bottom:10px;">
+                    <b style="color:#37474F;">Q: How do I use the QR ticket?</b>
+                    <p style="margin-top:4px; font-size:13px; color:#546E7A;">A: Scan the QR code generated in the app at the automated entry gates.</p>
+                </div>
+                
+                <div style="margin-bottom:10px;">
+                    <b style="color:#37474F;">Q: What is the luggage limit?</b>
+                    <p style="margin-top:4px; font-size:13px; color:#546E7A;">A: Passengers are allowed up to 15kg of luggage. Oversized bags are not permitted.</p>
+                </div>
+
+                <div style="margin-bottom:10px;">
+                    <b style="color:#37474F;">Q: How do I claim a medical refund for an injury?</b>
+                    <p style="margin-top:4px; font-size:13px; color:#546E7A;">A: Click on the "Medical Claim" tile in the dashboard, fill out the details with your ticket information, and upload the supporting medical documents.</p>
+                </div>
+
+                <h4 style="color:#1A237E; border-bottom:1px solid #CFD8DC; padding-bottom:5px; margin-top:20px;">🚨 Emergency & Support Contacts</h4>
+                
+                <ul style="font-size:13px; color:#546E7A; line-height:1.8; padding-left:20px;">
+                    <li><b>Metro Security & Emergency:</b> 1800-XXX-XXXX</li>
+                    <li><b>Lost & Found:</b> 1800-YYY-YYYY</li>
+                    <li><b>Women's Helpline:</b> 1091</li>
+                </ul>
+
+                <h4 style="color:#1A237E; border-bottom:1px solid #CFD8DC; padding-bottom:5px; margin-top:20px;">📱 App Feature Walkthrough</h4>
+                
+                <ul style="font-size:13px; color:#546E7A; line-height:1.8; padding-left:20px;">
+                    <li><b>Ticketing:</b> Select Source and Destination to buy an instant E-ticket.</li>
+                    <li><b>View Ticket:</b> Show your E-ticket to the gate scanners for entry.</li>
+                    <li><b>Fare Enquiry:</b> Calculate the dynamic ticket pricing based on station distance.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lost & Found Modal -->
+    <div class="modal-overlay" id="lostFoundModal">
+        <div class="modal-box" style="width: 600px; max-width: 95vw;">
+            <div style="background-color: #880E4F; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: white;">
+                <h3 style="margin:0; font-size:16px;">👜 Lost & Found Services</h3>
+                <span class="close-modal" onclick="document.getElementById('lostFoundModal').style.display='none'" style="cursor:pointer; font-size:24px; font-weight:bold; color:white;">&times;</span>
+            </div>
+            <div class="modal-content" style="padding: 20px; background:#F5F6FA; overflow:auto; max-height: 75vh; text-align:left;">
+                
+                <p style="font-size:13px; color:#546E7A; margin-top:0; margin-bottom:20px;">Did you misplace something on the metro or at a station? Pune Metro's centralized Lost & Found team is here to help you retrieve your belongings safely.</p>
+
+                <h4 style="color:#880E4F; border-bottom:1px solid #F48FB1; padding-bottom:5px; margin-top:0;">📋 How to Report a Lost Item</h4>
+                <div style="margin-bottom:15px; font-size:13px; color:#37474F;">
+                    <ul style="margin-top:5px; color:#546E7A; padding-left:20px;">
+                        <li>Immediately inform the Customer Care Center at the station where you suspect you lost the item.</li>
+                        <li>Provide exact details: which train side you were on, time of travel, and color/brand of the item.</li>
+                        <li>An official report will be registered in the Pune Metro system for tracking.</li>
+                    </ul>
+                </div>
+                
+                <h4 style="color:#880E4F; border-bottom:1px solid #F48FB1; padding-bottom:5px; margin-top:0;">📍 Centralized Lost & Found Hub</h4>
+                <div style="margin-bottom:15px; font-size:13px; color:#37474F;">
+                    <p style="margin:4px 0;">All unclaimed items found across the network are submitted here after 48 hours:</p>
+                    <ul style="margin-top:5px; color:#546E7A; padding-left:20px;">
+                        <li><b>Location:</b> Civil Court Interchange Station</li>
+                        <li><b>Timings:</b> 10:00 AM to 6:00 PM (Monday to Saturday)</li>
+                        <li><b>Contact:</b> 1800-XXX-XXXX (Option 3 for Lost & Found)</li>
+                    </ul>
+                </div>
+
+                <h4 style="color:#880E4F; border-bottom:1px solid #F48FB1; padding-bottom:5px; margin-top:0;">⚠️ Important Rules & Conditions</h4>
+                <div style="margin-bottom:10px; font-size:13px; color:#37474F;">
+                    <ul style="margin-top:5px; color:#546E7A; padding-left:20px;">
+                        <li>A valid ID proof (Aadhar/PAN) is mandatory to claim any retrieved items.</li>
+                        <li>Perishable items (food, flowers) will be discarded within 24 hours.</li>
+                        <li>Non-perishable generic items (umbrellas, bottles) will be held for a maximum of 30 days before being donated or auctioned.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Explore Pune Modal -->
+    <div class="modal-overlay" id="exploreModal">
+        <div class="modal-box" style="width: 650px; max-width: 95vw;">
+            <div style="background-color: #00695C; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: white;">
+                <h3 style="margin:0; font-size:16px;">🏛 Explore Pune Attractions</h3>
+                <span class="close-modal" onclick="document.getElementById('exploreModal').style.display='none'" style="cursor:pointer; font-size:24px; font-weight:bold; color:white;">&times;</span>
+            </div>
+            <div class="modal-content" style="padding: 20px; background:#F5F6FA; overflow:auto; max-height: 75vh; text-align:left;">
+                
+                <p style="font-size:13px; color:#546E7A; margin-top:0; margin-bottom:20px;">Avoid city traffic! Drop off at these exact metro stations to visit Pune's most iconic historical landmarks.</p>
+
+                <!-- Attraction 1 -->
+                <div style="display: flex; align-items: stretch; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; min-height: 160px;">
+                    <div style="width: 200px; flex-shrink: 0; background: #EEE;">
+                        <img src="images/shaniwar.png" alt="Shaniwar Wada" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <div style="padding: 15px; flex: 1;">
+                        <h4 style="margin: 0 0 5px 0; color: #00695C; font-size: 16px;">Shaniwar Wada</h4>
+                        <div style="margin-bottom: 8px;"><span style="background-color: #E0F2F1; color: #004D40; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">🚇 Nearest Station: PMC Station</span></div>
+                        <p style="font-size: 13px; color: #546E7A; margin: 0; line-height: 1.5;">Built in 1732, this historical fortification was the great seat of the Maratha Empire until 1818. A must-visit architectural marvel in the heart of the city.</p>
+                    </div>
+                </div>
+
+                <!-- Attraction 2 -->
+                <div style="display: flex; align-items: stretch; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; min-height: 160px;">
+                    <div style="width: 200px; flex-shrink: 0; background: #EEE;">
+                        <img src="images/temple.png" alt="Dagdusheth Halwai Ganpati" style="width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;">
+                    </div>
+                    <div style="padding: 15px; flex: 1;">
+                        <h4 style="margin: 0 0 5px 0; color: #00695C; font-size: 16px;">Dagdusheth Halwai Temple</h4>
+                        <div style="margin-bottom: 8px;"><span style="background-color: #E0F2F1; color: #004D40; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">🚇 Nearest Station: Mangalwar Peth</span></div>
+                        <p style="font-size: 13px; color: #546E7A; margin: 0; line-height: 1.5;">One of the most famous Hindu temples in Maharashtra dedicated to Lord Ganesha, attracting hundreds of thousands of pilgrims annually.</p>
+                    </div>
+                </div>
+
+                <!-- Attraction 3 -->
+                <div style="display: flex; align-items: stretch; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; min-height: 160px;">
+                    <div style="width: 200px; flex-shrink: 0; background: #EEE;">
+                        <img src="images/palace.png" alt="Aga Khan Palace" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <div style="padding: 15px; flex: 1;">
+                        <h4 style="margin: 0 0 5px 0; color: #00695C; font-size: 16px;">Aga Khan Palace</h4>
+                        <div style="margin-bottom: 8px;"><span style="background-color: #E0F2F1; color: #004D40; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">🚇 Nearest Station: Kalyani Nagar</span></div>
+                        <p style="font-size: 13px; color: #546E7A; margin: 0; line-height: 1.5;">Built in 1892, this majestic palace served as a prison for Mahatma Gandhi during the Indian freedom struggle. Now a memorial and beautiful park.</p>
+                    </div>
+                </div>
+
+                <!-- Attraction 4: Aqua Line -->
+                <div style="display: flex; align-items: stretch; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; min-height: 160px;">
+                    <div style="width: 200px; flex-shrink: 0; background: #EEE;">
+                        <img src="images/pataleshwar.png" alt="Pataleshwar Cave Temple" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <div style="padding: 15px; flex: 1;">
+                        <h4 style="margin: 0 0 5px 0; color: #00695C; font-size: 16px;">Pataleshwar Cave Temple</h4>
+                        <div style="margin-bottom: 8px;"><span style="background-color: #E0F2F1; color: #004D40; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">🚇 Nearest Station: Chhatrapati Sambhaji Udyan</span></div>
+                        <p style="font-size: 13px; color: #546E7A; margin: 0; line-height: 1.5;">An incredible 8th-century rock-cut temple carved from a single massive basalt rock. Dedicated to Lord Shiva, it is a serene historical escape right on JM Road.</p>
+                    </div>
+                </div>
+
+                <!-- Attraction 5: Aqua Line -->
+                <div style="display: flex; align-items: stretch; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; min-height: 160px;">
+                    <div style="width: 200px; flex-shrink: 0; background: #EEE;">
+                        <img src="images/bundgarden.png" alt="Bund Garden" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <div style="padding: 15px; flex: 1;">
+                        <h4 style="margin: 0 0 5px 0; color: #00695C; font-size: 16px;">Bund Garden</h4>
+                        <div style="margin-bottom: 8px;"><span style="background-color: #E0F2F1; color: #004D40; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">🚇 Nearest Station: Bund Garden</span></div>
+                        <p style="font-size: 13px; color: #546E7A; margin: 0; line-height: 1.5;">Built in 1869 across the Mula-Mutha river. A brilliantly landscaped peaceful park perfect for morning walks, boating, and enjoying local snacks.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Message Modal -->
+    <div class="modal-overlay" id="messageModal">
+        <div class="modal-box" style="width:320px;" id="messageModalBox">
+            <div class="modal-content">
+                <h3 id="msgTitle" style="margin-top:0; text-align:center;">Title</h3>
+                <div id="msgText" style="text-align:center; font-size:13px; line-height:1.5; white-space:pre-wrap;">Message</div>
+                <div style="display:flex; justify-content:center; margin-top:15px;">
+                    <button style="background:#1A237E; color:white; border:none; padding:8px 28px; font-weight:bold; cursor:pointer; border-radius:4px;" onclick="document.getElementById('messageModal').style.display='none'">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STATIONS = ["Vanaz", "Anand Nagar", "Nal Stop", "Garware College", "Deccan Gymkhana", "PMC", "Mangalwar Peth", "Pune Station", "Ruby Hall Clinic", "Bund Garden", "Yerwada", "Kalyani Nagar", "Ramwadi"];
+
+        // Initialization
+        updateFare();
+
+        function openBookModal() { document.getElementById("bookModal").style.display = "flex"; }
+        function closeBookModal() { document.getElementById("bookModal").style.display = "none"; }
+        
+        function updateFare() {
+            var src = document.getElementById("srcStation").value;
+            var dst = document.getElementById("dstStation").value;
+            document.getElementById("previewSrc").innerText = src;
+            document.getElementById("previewDst").innerText = dst;
+            
+            var fare = 0;
+            if (src && dst && src !== dst) {
+                let idx1 = STATIONS.indexOf(src);
+                let idx2 = STATIONS.indexOf(dst);
+                if (idx1 !== -1 && idx2 !== -1) {
+                    let stops = Math.abs(idx2 - idx1);
+                    fare = 15 + (stops - 1) * 7;
+                }
+            }
+            document.getElementById("fareAmount").innerText = "₹ " + fare;
+            document.getElementById("fareAmount").dataset.val = fare; // store numeric
+        }
+
+        function startPayment() {
+            var src = document.getElementById("srcStation").value;
+            var dst = document.getElementById("dstStation").value;
+            var fare = parseInt(document.getElementById("fareAmount").dataset.val);
+
+            if (src === dst) {
+                showMessage("⚠ Same Station", "Source and destination cannot be the same.", "warning");
+                return;
+            }
+            if (fare <= 0) {
+                showMessage("⚠ Fare Unavailable", "Fare not available for selected route.", "warning");
+                return;
+            }
+
+            // Generate UPI QR
+            let upiString = "upi://pay?pa=punemetro@upi&pn=PuneMetro&am=" + fare;
+            let qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(upiString);
+            
+            document.getElementById("paymentQrImage").src = qrUrl;
+            document.getElementById("payInstruction").innerText = "Scan QR below to pay ₹" + fare;
+            document.getElementById("paymentModal").style.display = "flex";
+        }
+
+        function confirmPayment() {
+            var src = document.getElementById("srcStation").value;
+            var dst = document.getElementById("dstStation").value;
+            var fare = parseInt(document.getElementById("fareAmount").dataset.val);
+            var tktId = "TKT-" + Math.floor(10000 + Math.random() * 90000);
+
+            // Save in localStorage to persist across clicks just like the Java app variables
+            localStorage.setItem("bookedSource", src);
+            localStorage.setItem("bookedDestination", dst);
+            localStorage.setItem("bookedPrice", fare);
+            localStorage.setItem("bookedTicketId", tktId);
+
+            document.getElementById("paymentModal").style.display = "none";
+            document.getElementById("bookModal").style.display = "none";
+
+            showMessage("✅ Booking Confirmed", 
+                "Payment Successful!\nTicket ID: " + tktId + "\n" + src + " → " + dst + "\nFare: ₹" + fare, 
+                "success");
+        }
+
+        function viewTicket() {
+            var tktId = localStorage.getItem("bookedTicketId");
+            if (!tktId) {
+                showMessage("ℹ No Ticket", "No ticket has been booked yet.", "info");
+                return;
+            }
+            var src = localStorage.getItem("bookedSource");
+            var dst = localStorage.getItem("bookedDestination");
+            var fare = localStorage.getItem("bookedPrice");
+
+            document.getElementById("vTktId").innerText = tktId;
+            document.getElementById("vTktSrc").innerText = src;
+            document.getElementById("vTktDst").innerText = dst;
+            document.getElementById("vTktFare").innerText = fare;
+
+            let infoString = "ID: " + tktId + " | " + src + " to " + dst;
+            let qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(infoString);
+            document.getElementById("ticketQrImage").src = qrUrl;
+
+            document.getElementById("viewTicketModal").style.display = "flex";
+        }
+
+        function showMessage(title, text, type) {
+            document.getElementById("msgTitle").innerText = title;
+            document.getElementById("msgText").innerText = text;
+            let box = document.getElementById("messageModalBox");
+            if (type === 'success') box.style.backgroundColor = "#E8F5E9";
+            else if (type === 'warning') box.style.backgroundColor = "#FFF3E0";
+            else if (type === 'error') box.style.backgroundColor = "#FFEBEE";
+            else box.style.backgroundColor = "#E8EAF6"; // info
+            
+            document.getElementById("messageModal").style.display = "flex";
+        }
+
+        function openClaimDialog() {
+            var src = localStorage.getItem("bookedSource");
+            var dst = localStorage.getItem("bookedDestination");
+            if(src && dst) document.getElementById("cTicket").value = src + " \u2192 " + dst;
+            document.getElementById("claimModal").style.display = "flex";
+        }
+
+        async function submitClaim() {
+            var name = document.getElementById("cName").value.trim();
+            var ticket = document.getElementById("cTicket").value.trim() || "N/A";
+            var date = document.getElementById("cDate").value.trim();
+            var hospital = document.getElementById("cHospital").value.trim();
+            var doctor = document.getElementById("cDoctor").value.trim();
+            var amtStr = document.getElementById("cAmount").value.trim();
+            var details = document.getElementById("cDetails").value.trim();
+            var fileInput = document.getElementById("cFile");
+
+            if(!name || !date || !hospital || !doctor || !amtStr || !details) {
+                showMessage("Incomplete Form", "Please fill in all mandatory fields (marked with *).", "warning"); return;
+            }
+            if(!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) {
+                showMessage("Invalid Date", "Date of Incident must be in DD/MM/YYYY format.\nExample: 25/03/2026", "warning"); return;
+            }
+            var amt = parseInt(amtStr.replace(/[^\d]/g, ""));
+            if(isNaN(amt) || amt < 500 || amt > 200000) {
+                showMessage("Amount Out of Range", "Claim amount must be a number between ₹500 and ₹2,00,000.", "warning"); return;
+            }
+            if(!fileInput.files[0]) {
+                showMessage("Document Required", "Please upload a supporting medical document.", "warning"); return;
+            }
+
+            // Read file as Base64 so we can easily pass it to Java via JSON API
+            var reader = new FileReader();
+            reader.onload = async function(e) {
+                var base64data = e.target.result.split(',')[1];
+                var filename = fileInput.files[0].name;
+                var claimPayload = {
+                    name, ticket, date, hospital, doctor, amount: amt, filename, documentBase64: base64data
+                };
+
+                try {
+                    const res = await fetch("/api/claims/submit", {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(claimPayload)
+                    });
+                    const resData = await res.json();
+                    
+                    document.getElementById("claimModal").style.display = "none";
+                    showMessage("Claim Submitted", "✅ Claim submitted successfully!\n\nClaim ID: " + resData.claimId + "\nAmount: ₹" + amt + "\nStatus: UNDER REVIEW\n\nSave your Claim ID to track status.", "success");
+                } catch(err) {
+                    showMessage("Error", "Could not submit claim to server.", "error");
+                }
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        async function checkClaimStatus() {
+            var claimId = prompt("Enter your Claim ID (e.g., CLM-1234):");
+            if(!claimId || !claimId.trim()) return;
+            claimId = claimId.trim().toUpperCase();
+
+            try {
+                const res = await fetch("/api/claims/status", {
+                    method: "POST", headers:{ "Content-Type": "application/json"},
+                    body: JSON.stringify({ claimId: claimId })
+                });
+                const data = await res.json();
+
+                if(!data.found) {
+                    showMessage("Not Found", "Claim ID not found.\nPlease check the ID and try again.", "error");
+                } else {
+                    let msg = `Incident Date: ${data.date}\nHospital: ${data.hospital}\nDoctor: ${data.doctor}\nAmount: ₹${data.amount}\n\nCurrent Status: [${data.status}]`;
+                    let type = "info";
+                    if(data.status === "APPROVED") type = "success";
+                    if(data.status === "REJECTED") type = "error";
+                    showMessage("📋 Claim Status — " + claimId, msg, type);
+                }
+            } catch(e) {
+                showMessage("Error", "Could not check status with server.", "error");
+            }
+        }
+
+        function calcEnquiryFare() {
+            var src = document.getElementById("fSrcStation").value;
+            var dst = document.getElementById("fDstStation").value;
+            var fare = 0;
+            var stops = 0;
+            if (src && dst && src !== dst) {
+                let idx1 = STATIONS.indexOf(src);
+                let idx2 = STATIONS.indexOf(dst);
+                if (idx1 !== -1 && idx2 !== -1) {
+                    stops = Math.abs(idx2 - idx1);
+                    fare = 15 + (stops - 1) * 7;
+                }
+            }
+            document.getElementById("fAmount").innerText = "₹ " + fare;
+            document.getElementById("fStops").innerText = stops + (stops === 1 ? " stop" : " stops");
+        }
+    </script>
+</body>
+</html>
