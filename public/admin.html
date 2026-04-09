@@ -84,7 +84,8 @@
     <div class="admin-header">Insurance Admin Dashboard - Pune Metro</div>
     
     <div class="admin-grid">
-        <button class="admin-btn" style="width: 250px;" onclick="loadClaims()">Review Pending Medical Claims</button>
+        <button class="admin-btn" style="width: 250px;" onclick="loadClaims()">Review Medical Claims</button>
+        <button class="admin-btn" style="width: 250px;" onclick="loadLostFound()">Review Lost & Found Items</button>
         <button class="admin-btn" style="width: 150px; background-color: #FAFAFA;" onclick="logout()">Logout</button>
     </div>
 
@@ -111,8 +112,34 @@
         </div>
     </div>
 
+    <!-- Review Lost & Found Modal -->
+    <div class="modal-overlay" id="lostFoundModalAdmin">
+        <div class="modal-box" style="width: 820px; border-radius: 0;">
+            <span class="close-modal" onclick="document.getElementById('lostFoundModalAdmin').style.display='none'">&times;</span>
+            <div class="modal-content" style="padding: 15px; background: #EEE;">
+                <p style="text-align:center; color:#880E4F; font-weight:bold; margin-top:0; font-size:14px;">👉 Click directly on a table row below to select a Lost Item! 👈</p>
+                <div style="overflow-x:auto; max-height:200px;">
+                    <table class="claims-table" id="lfTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Passenger Name</th><th>Contact Number</th><th>Description</th><th>Date</th><th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lfTbody"></tbody>
+                    </table>
+                </div>
+                <textarea class="detail-area" id="lfDetailArea" readonly placeholder="Select a lost item to view details..."></textarea>
+                <div class="btn-row">
+                    <button class="btn-approve" onclick="updateLostFoundStatus('FOUND')">✅ Mark as FOUND</button>
+                    <button class="btn-reject" onclick="updateLostFoundStatus('LOST')">❌ Remark as LOST</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         let selectedClaimId = null;
+        let selectedLfId = null;
 
         function logout() {
             window.location.href = "login.html";
@@ -169,6 +196,62 @@
                 if(response.success) {
                     alert("Claim marked as " + newStatus + ".");
                     loadClaims(); // Reload list
+                }
+            } catch(e) {
+                alert("Error updating status.");
+            }
+        }
+
+        async function loadLostFound() {
+            try {
+                const res = await fetch('/api/lostfound/all');
+                const items = await res.json();
+                
+                const tbody = document.getElementById("lfTbody");
+                tbody.innerHTML = "";
+                document.getElementById('lfDetailArea').value = "";
+                selectedLfId = null;
+
+                items.forEach(c => {
+                    const tr = document.createElement("tr");
+                    tr.onclick = function() {
+                        const rows = tbody.getElementsByTagName("tr");
+                        for(let r of rows) r.classList.remove("selected");
+                        this.classList.add("selected");
+                        selectedLfId = c.id;
+                        document.getElementById('lfDetailArea').value = 
+                            `Report ID    : ${c.id}\nPassenger    : ${c.passenger_name}\nContact      : ${c.contact_number}\nDate Lost    : ${c.lost_date}\nDescription  : ${c.item_description}\nStatus       : ${c.status}`;
+                    };
+                    tr.innerHTML = `<td>${c.id}</td><td>${c.passenger_name}</td><td>${c.contact_number}</td><td>${c.item_description}</td><td>${c.lost_date}</td><td><strong>${c.status}</strong></td>`;
+                    tbody.appendChild(tr);
+                });
+
+                if(items.length > 0) {
+                    const firstRow = tbody.getElementsByTagName("tr")[0];
+                    if(firstRow) firstRow.click();
+                }
+
+                document.getElementById("lostFoundModalAdmin").style.display = "flex";
+            } catch(e) {
+                alert("Error connecting to server to load lost & found items.");
+            }
+        }
+
+        async function updateLostFoundStatus(newStatus) {
+            if(!selectedLfId) {
+                alert("Please select a lost item first.");
+                return;
+            }
+            try {
+                const res = await fetch('/api/lostfound/update', {
+                    method: 'POST',
+                    headers:{ 'Content-Type':'application/json'},
+                    body: JSON.stringify({ id: selectedLfId, status: newStatus })
+                });
+                const response = await res.json();
+                if(response.success) {
+                    alert("Item marked as " + newStatus + ".");
+                    loadLostFound(); // Reload list
                 }
             } catch(e) {
                 alert("Error updating status.");

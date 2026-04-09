@@ -333,35 +333,44 @@
                 <span class="close-modal" onclick="document.getElementById('lostFoundModal').style.display='none'" style="cursor:pointer; font-size:24px; font-weight:bold; color:white;">&times;</span>
             </div>
             <div class="modal-content" style="padding: 20px; background:#F5F6FA; overflow:auto; max-height: 75vh; text-align:left;">
-                
-                <p style="font-size:13px; color:#546E7A; margin-top:0; margin-bottom:20px;">Did you misplace something on the metro or at a station? Pune Metro's centralized Lost & Found team is here to help you retrieve your belongings safely.</p>
+                <p style="font-size:13px; color:#546E7A; margin-top:0; margin-bottom:15px;">Pune Metro's centralized Lost & Found team is here to help you retrieve your belongings safely.</p>
 
-                <h4 style="color:#880E4F; border-bottom:1px solid #F48FB1; padding-bottom:5px; margin-top:0;">📋 How to Report a Lost Item</h4>
-                <div style="margin-bottom:15px; font-size:13px; color:#37474F;">
-                    <ul style="margin-top:5px; color:#546E7A; padding-left:20px;">
-                        <li>Immediately inform the Customer Care Center at the station where you suspect you lost the item.</li>
-                        <li>Provide exact details: which train side you were on, time of travel, and color/brand of the item.</li>
-                        <li>An official report will be registered in the Pune Metro system for tracking.</li>
-                    </ul>
-                </div>
-                
-                <h4 style="color:#880E4F; border-bottom:1px solid #F48FB1; padding-bottom:5px; margin-top:0;">📍 Centralized Lost & Found Hub</h4>
-                <div style="margin-bottom:15px; font-size:13px; color:#37474F;">
-                    <p style="margin:4px 0;">All unclaimed items found across the network are submitted here after 48 hours:</p>
-                    <ul style="margin-top:5px; color:#546E7A; padding-left:20px;">
-                        <li><b>Location:</b> Civil Court Interchange Station</li>
-                        <li><b>Timings:</b> 10:00 AM to 6:00 PM (Monday to Saturday)</li>
-                        <li><b>Contact:</b> 1800-XXX-XXXX (Option 3 for Lost & Found)</li>
-                    </ul>
+                <!-- Action Buttons -->
+                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                    <button style="flex:1; background:#880E4F; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="document.getElementById('lfReportForm').style.display='block'; document.getElementById('lfTrackForm').style.display='none';">Report Lost Item</button>
+                    <button style="flex:1; background:#E57373; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="document.getElementById('lfTrackForm').style.display='block'; document.getElementById('lfReportForm').style.display='none';">Track Lost Item</button>
                 </div>
 
-                <h4 style="color:#880E4F; border-bottom:1px solid #F48FB1; padding-bottom:5px; margin-top:0;">⚠️ Important Rules & Conditions</h4>
-                <div style="margin-bottom:10px; font-size:13px; color:#37474F;">
-                    <ul style="margin-top:5px; color:#546E7A; padding-left:20px;">
-                        <li>A valid ID proof (Aadhar/PAN) is mandatory to claim any retrieved items.</li>
-                        <li>Perishable items (food, flowers) will be discarded within 24 hours.</li>
-                        <li>Non-perishable generic items (umbrellas, bottles) will be held for a maximum of 30 days before being donated or auctioned.</li>
-                    </ul>
+                <!-- Report Form -->
+                <div id="lfReportForm" style="display:none; background:white; padding:15px; border-radius:8px; border:1px solid #CFD8DC;">
+                    <h4 style="margin-top:0; color:#880E4F;">Report Form</h4>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 10px; font-size: 13px;">
+                        <div>
+                            <label style="color: #546E7A; display:block;">Passenger Name *</label>
+                            <input type="text" id="lfName" style="width:100%; padding:6px; box-sizing:border-box;" />
+                        </div>
+                        <div>
+                            <label style="color: #546E7A; display:block;">Contact Number *</label>
+                            <input type="text" id="lfContact" style="width:100%; padding:6px; box-sizing:border-box;" />
+                        </div>
+                        <div>
+                            <label style="color: #546E7A; display:block;">Date Lost *</label>
+                            <input type="date" id="lfDate" style="width:100%; padding:6px; box-sizing:border-box;" />
+                        </div>
+                        <div>
+                            <label style="color: #546E7A; display:block;">Item Description (Color, Brand, Last seen) *</label>
+                            <textarea id="lfDesc" rows="3" style="width:100%; padding:6px; resize:none; box-sizing:border-box;"></textarea>
+                        </div>
+                        <button style="background: #1A237E; color: white; border: none; padding: 10px; font-weight: bold; cursor: pointer; margin-top:5px; border-radius:4px;" onclick="submitLostFound()">Submit Report</button>
+                    </div>
+                </div>
+
+                <!-- Track Form -->
+                <div id="lfTrackForm" style="display:none; background:white; padding:15px; border-radius:8px; border:1px solid #CFD8DC;">
+                    <h4 style="margin-top:0; color:#880E4F;">Tracking</h4>
+                    <p style="font-size:12px; color:#546E7A;">Enter your Report ID (e.g. LF-12345) to see if it has been marked as FOUND by our management.</p>
+                    <input type="text" id="lfTrackId" placeholder="Enter Report ID" style="width:100%; padding:8px; box-sizing:border-box; margin-bottom:10px; text-transform:uppercase;" />
+                    <button style="background: #1A237E; color: white; border: none; padding: 10px; font-weight: bold; cursor: pointer; width:100%; border-radius:4px;" onclick="checkLostFoundStatus()">Check Status</button>
                 </div>
 
             </div>
@@ -658,6 +667,70 @@
             }
             document.getElementById("fAmount").innerText = "₹ " + fare;
             document.getElementById("fStops").innerText = stops + (stops === 1 ? " stop" : " stops");
+        }
+
+        async function submitLostFound() {
+            var name = document.getElementById("lfName").value.trim();
+            var contact = document.getElementById("lfContact").value.trim();
+            var date = document.getElementById("lfDate").value.trim();
+            var reqdesc = document.getElementById("lfDesc").value.trim();
+
+            if(!name || !contact || !date || !reqdesc) {
+                showMessage("Incomplete", "Please fill out all fields.", "warning");
+                return;
+            }
+
+            var payload = {
+                passenger_name: name,
+                contact_number: contact,
+                item_description: reqdesc,
+                lost_date: date
+            };
+
+            try {
+                const res = await fetch("/api/lostfound/submit", {
+                    method: "POST", headers:{ "Content-Type": "application/json"},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                document.getElementById('lfReportForm').style.display='none';
+                
+                // clear form
+                document.getElementById("lfName").value = '';
+                document.getElementById("lfContact").value = '';
+                document.getElementById("lfDate").value = '';
+                document.getElementById("lfDesc").value = '';
+
+                showMessage("Report Submitted", "Your report has been successfully recorded!\nTracking ID: " + data.trackingId, "success");
+            } catch(e) {
+                showMessage("Error", "Could not submit report.", "error");
+            }
+        }
+
+        async function checkLostFoundStatus() {
+            var lfId = document.getElementById("lfTrackId").value.trim().toUpperCase();
+            if(!lfId) {
+                showMessage("Enter ID", "Please enter a tracking ID.", "warning");
+                return;
+            }
+            try {
+                const res = await fetch("/api/lostfound/status", {
+                    method: "POST", headers:{ "Content-Type": "application/json"},
+                    body: JSON.stringify({ trackingId: lfId })
+                });
+                const data = await res.json();
+                
+                if(!data.found) {
+                    showMessage("Not Found", "We couldn't find a report with ID: " + lfId, "error");
+                } else {
+                    let msg = `Passenger: ${data.name}\nDescription: ${data.description}\nDate: ${data.date}\nStatus: ${data.status}`;
+                    let type = data.status === "FOUND" ? "success" : "info";
+                    showMessage("Report " + lfId, msg, type);
+                }
+            } catch(e) {
+                showMessage("Error", "Could not connect to server.", "error");
+            }
         }
     </script>
 </body>

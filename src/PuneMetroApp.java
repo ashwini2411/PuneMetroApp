@@ -860,21 +860,8 @@ public class PuneMetroApp extends JFrame {
     }
 
     private void showOnePuneCardInfo() {
-        try {
-            File htmlFile = new File("public/onePuneCard.html");
-            if (htmlFile.exists()) {
-                Desktop.getDesktop().browse(htmlFile.toURI());
-            } else {
-                showStyledMessage(this, "💳 One-Pune Card",
-                        "Page file not found.\nPlease ensure 'public/onePuneCard.html' exists\nand the server is running.",
-                        "error");
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            showStyledMessage(this, "💳 One-Pune Card",
-                    "Could not open the One Pune Card page.\nPlease ensure the server is running.",
-                    "error");
-        }
+        showStyledMessage(this, "💳 One-Pune Card",
+                "One-Pune smart cards are available\nat all metro station counters.", "info");
     }
 
     private void showExplorePune() {
